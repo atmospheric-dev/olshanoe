@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Olshanoe — официальный сайт группы</title>
+  <meta name="description" id="metaDesc" content="Olshanoe — биография, дискография, рецензии, видеоклипы, новости и фото группы. Для лейблов и прессы.">
+  <meta name="theme-color" content="#0e0f13">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top" id="top">
+    <div class="wrap top-in">
+      <a class="logo" href="#top" aria-label="Olshanoe — на главную">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span class="logo-txt">OLSHANOE</span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Основная навигация">
+        <a href="#about" data-i18n="nav.about">О группе</a>
+        <a href="#discography" data-i18n="nav.discography">Дискография</a>
+        <a href="#videos" data-i18n="nav.videos">Видео</a>
+        <a href="#news" data-i18n="nav.news">Новости</a>
+        <a href="#photos" data-i18n="nav.photos">Фото</a>
+        <a href="#press" data-i18n="nav.press">Для лейблов</a>
+      </nav>
+      <button class="lang" id="langToggle" type="button" aria-label="Switch site language">EN</button>
+      <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img class="hero-bg" src="assets/img/photos/hero.jpg" alt="" aria-hidden="true">
+      <div class="wrap hero-in">
+        <p class="kicker">post-rock · dark indie · noise</p>
+        <h1>Olshanoe</h1>
+        <p class="hero-sub" data-i18n-html="hero.sub">Тихие песни о громких вещах. Новый альбом <strong>«Небо»</strong> — уже на всех площадках.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#discography" data-i18n="hero.cta1">Дискография</a>
+          <a class="btn" href="https://olshanoe.bandcamp.com/" target="_blank" rel="noopener" data-i18n="hero.cta2">Слушать на Bandcamp</a>
+        </div>
+        <ul class="platforms" aria-label="Площадки группы">
+          <li><a href="https://vk.ru/olshanoe_band" target="_blank" rel="noopener">VK</a></li>
+          <li><a href="https://t.me/olshanoe_band" target="_blank" rel="noopener">Telegram</a></li>
+          <li><a href="https://olshanoe.bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a></li>
+          <li><a href="https://www.youtube.com/@olshanoe_band" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://www.facebook.com/olshanoe/" target="_blank" rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap two-col">
+        <div>
+          <p class="eyebrow" data-i18n="about.eyebrow">01 — О группе</p>
+          <h2 data-i18n="about.title">Биография</h2>
+          <p class="lead" data-i18n="about.p1">Olshanoe — группа из Северо-Запада России, играющая на стыке пост-рока, тёмного инди и шумовой музыки. Название — от ольхи: дерева, которое растёт на болотах и первым возвращается на выжженную землю.</p>
+          <p data-i18n="about.p2">Коллектив образовался в 2019 году как домашний проект двух авторов песен. За несколько лет состав вырос до пяти человек, а домашние записи превратились в полноформатные альбомы, которые выходят на собственном лейбле и расходятся по DIY-сети.</p>
+          <p data-i18n="about.p3">В музыке Olshanoe переплетаются длинные инструментальные полотна, шёпот и крик, полевая запись и хоровая фактура. Группа много играет живьём — от маленьких клубов и квартирников до фестивалей независимой сцены, — и каждый концерт строит как единое повествование.</p>
+          <dl class="facts">
+            <div><dt data-i18n="facts.city">Город</dt><dd data-i18n="facts.cityVal">Санкт-Петербург</dd></div>
+            <div><dt data-i18n="facts.formed">Основана</dt><dd>2019</dd></div>
+            <div><dt data-i18n="facts.lineup">Состав</dt><dd data-i18n="facts.lineupVal">5 человек</dd></div>
+            <div><dt data-i18n="facts.genre">Жанр</dt><dd>post-rock, dark indie, noise</dd></div>
+          </dl>
+        </div>
+        <figure class="about-fig">
+          <img src="assets/img/photos/about.jpg" alt="Группа Olshanoe, 2025" data-i18n-alt="about.imgAlt" loading="lazy">
+          <figcaption data-i18n="about.caption">Съёмка для пресс-кита, 2025</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="discography">
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="disco.eyebrow">02 — Дискография</p>
+        <h2 data-i18n="disco.title">Дискография</h2>
+        <p class="lead narrow" data-i18n="disco.lead">Восемь релизов с 2019 года. Нажмите на обложку, чтобы открыть альбом, трек-лист и все существующие рецензии.</p>
+        <div class="album-grid" id="albumGrid"></div>
+        <h3 class="sub-head" style="margin-top:56px" data-i18n="disco.reviewsHead">Рецензии прессы</h3>
+        <div class="reviews-list" id="reviewsList"></div>
+      </div>
+    </section>
+
+    <section class="section" id="videos">
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="videos.eyebrow">03 — Видео</p>
+        <h2 data-i18n="videos.title">Видеоклипы</h2>
+        <div class="video-grid" id="videoGrid"></div>
+        <p class="more"><a class="btn" href="https://www.youtube.com/@olshanoe_band" target="_blank" rel="noopener" data-i18n="videos.more">Все видео на YouTube</a></p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="news">
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="news.eyebrow">04 — Новости</p>
+        <h2 data-i18n="news.title">Новости группы</h2>
+        <div class="news-list" id="newsList"></div>
+        <p class="more"><a class="btn" href="https://t.me/olshanoe_band" target="_blank" rel="noopener" data-i18n="news.more">Подписаться на Telegram</a></p>
+      </div>
+    </section>
+
+    <section class="section" id="photos">
+      <div class="wrap">
+        <p class="eyebrow" data-i18n="photos.eyebrow">05 — Фото</p>
+        <h2 data-i18n="photos.title">Фотоальбомы</h2>
+        <p class="lead narrow" data-i18n="photos.lead">Концертные съёмки, студия и закулисье. Откройте альбом, чтобы посмотреть все кадры.</p>
+        <div class="photo-albums" id="photoAlbums"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="press">
+      <div class="wrap two-col press">
+        <div>
+          <p class="eyebrow" data-i18n="press.eyebrow">06 — Для лейблов и прессы</p>
+          <h2 data-i18n="press.title">Пресс-кит</h2>
+          <p class="lead" data-i18n="press.lead">Всё для подписания, рецензий и букинга — в одном месте.</p>
+          <ul class="checklist">
+            <li data-i18n="press.l1">Биография на русском и английском языках</li>
+            <li data-i18n="press.l2">Дискография с трек-листами и обложками высокого разрешения</li>
+            <li data-i18n="press.l3">Видеоклипы и ссылки на стриминг</li>
+            <li data-i18n="press.l4">Фотографии для публикаций и контакты менеджмента</li>
+          </ul>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="mailto:press@olshanoe.band?subject=Olshanoe%20—%20press%20kit" data-i18n="press.cta">Запросить пресс-кит</a>
+            <button class="btn" type="button" data-lang-switch>English version</button>
+          </div>
+        </div>
+        <div class="contacts">
+          <h3 data-i18n="contacts.title">Контакты</h3>
+          <dl>
+            <div><dt data-i18n="contacts.press">Пресса и лейблы</dt><dd><a href="mailto:press@olshanoe.band">press@olshanoe.band</a></dd></div>
+            <div><dt data-i18n="contacts.booking">Букинг</dt><dd><a href="mailto:booking@olshanoe.band">booking@olshanoe.band</a></dd></div>
+            <div><dt data-i18n="contacts.releases">Релизы</dt><dd><a href="mailto:hello@olshanoe.band">hello@olshanoe.band</a></dd></div>
+          </dl>
+          <ul class="platforms platforms-dark" aria-label="Площадки группы">
+            <li><a href="https://vk.ru/olshanoe_band" target="_blank" rel="noopener">VK</a></li>
+            <li><a href="https://t.me/olshanoe_band" target="_blank" rel="noopener">Telegram</a></li>
+            <li><a href="https://olshanoe.bandcamp.com/" target="_blank" rel="noopener">Bandcamp</a></li>
+            <li><a href="https://www.youtube.com/@olshanoe_band" target="_blank" rel="noopener">YouTube</a></li>
+            <li><a href="https://www.facebook.com/olshanoe/" target="_blank" rel="noopener">Facebook</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span>© 2019—2026 Olshanoe</span>
+      <span class="dim" data-i18n="foot.note">Материалы сайта — демонстрационные и требуют замены реальными данными.</span>
+    </div>
+  </footer>
+
+  <div class="album-overlay" id="albumOverlay" hidden>
+    <div class="album-overlay-in" role="dialog" aria-modal="true" aria-labelledby="albumTitle">
+      <button class="modal-close" id="albumClose" aria-label="Закрыть">×</button>
+      <div id="albumBody"></div>
+    </div>
+  </div>
+
+  <dialog class="modal lightbox" id="lightbox" aria-label="Просмотр фото">
+    <button class="modal-close" id="lightboxClose" aria-label="Закрыть">×</button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Предыдущее фото">‹</button>
+    <img id="lbImg" src="" alt="">
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Следующее фото">›</button>
+    <p class="lb-count" id="lbCount"></p>
+  </dialog>
+
+  <div class="gallery-pop" id="galleryPop" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

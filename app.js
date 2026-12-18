@@ -1,0 +1,426 @@
+(function () {
+  const DATA = window.OLSHANOE_DATA;
+  const I18N = window.OLSHANOE_I18N || {};
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const params = new URLSearchParams(location.search);
+  let lang = params.get("lang") || location.hash.replace("#", "");
+  if (lang !== "en") lang = "ru";
+  try {
+    if (!params.has("lang") && location.hash !== "#en" && location.hash !== "#ru") {
+      const saved = localStorage.getItem("olshanoe-lang");
+      if (saved === "en") lang = "en";
+    }
+  } catch (e) {}
+
+  const T = (key, ...args) => {
+    if (lang === "en" && I18N.en && I18N.en[key] !== undefined) {
+      const v = I18N.en[key];
+      return typeof v === "function" ? v(...args) : v;
+    }
+    const ru = RU_UI[key];
+    return typeof ru === "function" ? ru(...args) : ru;
+  };
+  const pick = (key, fallback) => (lang === "en" && I18N.en && I18N.en[key] !== undefined ? I18N.en[key] : fallback);
+
+  const RU_UI = {
+    "ui.open": "Открыть альбом",
+    "ui.tracks": (n) => `Трек-лист · ${n} ${plural(n, ["трек", "трека", "треков"])}`,
+    "ui.reviews": "Рецензии",
+    "ui.reviewsEmpty": "Рецензий на этот релиз пока нет.",
+    "ui.read": "Читать рецензию целиком",
+    "ui.listen": "Слушать на Bandcamp",
+    "ui.photos": (n) => `${n} ${plural(n, ["фото", "фото", "фото"])}`,
+    "ui.close": "Закрыть",
+    "ui.reviewsCount": (n) => `${n} ${plural(n, ["рецензия", "рецензии", "рецензий"])}`,
+    "ui.coverAlt": "Обложка: ",
+    "ui.months": ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+    "ui.dateFmt": (d, m, y) => `${d} ${["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"][m - 1]} ${y}`
+  };
+
+  function plural(n, forms) {
+    const n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return forms[0];
+    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return forms[1];
+    return forms[2];
+  }
+
+  function fmtDate(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return T("ui.dateFmt", d, m, y);
+  }
+
+  function albumTitle(al) {
+    return lang === "en" ? pick("album.title." + al.id, al.enTitle || al.title) : al.title;
+  }
+  function albumSubTitle(al) {
+    if (lang !== "en") return al.enTitle || "";
+    return al.title;
+  }
+  function albumDesc(al) {
+    return lang === "en" ? pick("album.desc." + al.id, al.description) : al.description;
+  }
+
+  const reviewsFor = (albumId) => DATA.reviews.filter((r) => r.album === albumId);
+
+  /* ---------- static text ---------- */
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.title = lang === "en" ? pick("meta.title", document.title) : "Olshanoe — официальный сайт группы";
+    const md = $("#metaDesc");
+    if (md) md.setAttribute("content", lang === "en" ? pick("meta.desc", md.getAttribute("content")) : "Olshanoe — биография, дискография, рецензии, видеоклипы, новости и фото группы. Для лейблов и прессы.");
+    $$("[data-i18n]").forEach((el) => {
+      const v = lang === "en" ? I18N.en && I18N.en[el.dataset.i18n] : el.dataset.ruText;
+      if (v !== undefined) el.textContent = v;
+    });
+    $$("[data-i18n-html]").forEach((el) => {
+      const v = lang === "en" ? I18N.en && I18N.en[el.dataset.i18nHtml] : el.dataset.ruHtml;
+      if (v !== undefined) el.innerHTML = v;
+    });
+    $$("[data-i18n-alt]").forEach((el) => {
+      const v = lang === "en" ? I18N.en && I18N.en[el.dataset.i18nAlt] : el.dataset.ruAlt;
+      if (v !== undefined) el.alt = v;
+    });
+    $$("[data-lang-switch]").forEach((el) => { el.textContent = lang === "en" ? "Русская версия" : "English version"; });
+    const lt = $("#langToggle");
+    if (lt) {
+      lt.textContent = lang === "en" ? "RU" : "EN";
+      lt.setAttribute("aria-label", lang === "en" ? "Переключить язык сайта на русский" : "Switch site language to English");
+    }
+  }
+
+  function initStatic() {
+    $$("[data-i18n]").forEach((el) => { el.dataset.ruText = el.textContent; });
+    $$("[data-i18n-html]").forEach((el) => { el.dataset.ruHtml = el.innerHTML; });
+    $$("[data-i18n-alt]").forEach((el) => { el.dataset.ruAlt = el.alt; });
+  }
+
+  function setLang(next) {
+    lang = next === "en" ? "en" : "ru";
+    try { localStorage.setItem("olshanoe-lang", lang); } catch (e) {}
+    applyStatic();
+    renderAll();
+    const closeAlbumBtn = $("#albumOverlay") && !$("#albumOverlay").hidden;
+    if (closeAlbumBtn) $("#albumOverlay").hidden = true;
+  }
+
+  /* ---------- albums grid ---------- */
+  function renderAlbums() {
+    const grid = $("#albumGrid");
+    if (!grid) return;
+    const albums = [...DATA.albums].sort((a, b) => Number(b.year) - Number(a.year));
+    grid.innerHTML = albums.map((al, i) => {
+      const rc = reviewsFor(al.id).length;
+      const sub = `${al.type} · ${T("ui.reviewsCount", rc)}`;
+      return `
+        <button class="album reveal" data-album="${esc(al.id)}" aria-label="${esc(T("ui.open"))}: ${esc(al.title)}" style="transition-delay:${Math.min(i, 7) * 40}ms">
+          <div class="album-cover">
+            <img src="${esc(al.cover)}" alt="${esc(T("ui.coverAlt"))}${esc(al.title)}" loading="lazy">
+            <span class="album-year">${esc(al.year)}</span>
+            <span class="album-type">${esc(al.type)}</span>
+          </div>
+          <div class="album-meta">
+            <h3>${esc(albumTitle(al))}</h3>
+            <p>${esc(sub)}</p>
+            <span class="album-more">${esc(T("ui.open"))}</span>
+          </div>
+        </button>`;
+    }).join("");
+    observeReveal();
+  }
+
+  /* ---------- album overlay ---------- */
+  const albumOverlay = $("#albumOverlay");
+  const albumBody = $("#albumBody");
+
+  function openAlbum(id) {
+    const al = DATA.albums.find((a) => a.id === id);
+    if (!al) return;
+    const revs = reviewsFor(id);
+    const title = albumTitle(al);
+    const altTitle = albumSubTitle(al);
+    albumBody.innerHTML = `
+      <div class="album-head">
+        <img src="${esc(al.cover)}" alt="${esc(T("ui.coverAlt"))}${esc(al.title)}">
+        <div>
+          <div class="chip-row">
+            <span class="chip accent">${esc(al.type)}</span>
+            <span class="chip">${esc(al.year)}</span>
+          </div>
+          <h2 id="albumTitle">${esc(title)}</h2>
+          ${altTitle ? `<p class="en">${esc(altTitle)}</p>` : ""}
+          <p class="desc">${esc(albumDesc(al))}</p>
+          <a class="btn btn-primary" href="${esc(al.bandcamp)}" target="_blank" rel="noopener">${esc(T("ui.listen"))}</a>
+        </div>
+      </div>
+      <div class="chip">${esc(T("ui.tracks", al.tracks.length))}</div>
+      <ol class="tracks" style="margin-top:14px">
+        ${al.tracks.map((t) => `<li>${esc(t)}</li>`).join("")}
+      </ol>
+      <h3 class="sub-head">${esc(T("ui.reviews"))} <span>${revs.length}</span></h3>
+      <div class="reviews">
+        ${revs.length ? revs.map((r, i) => renderReviewCard(r, i)).join("") : `<p class="empty">${esc(T("ui.reviewsEmpty"))}</p>`}
+      </div>`;
+    albumOverlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    albumOverlay.querySelector(".album-overlay-in").scrollTop = 0;
+    $("#albumClose").focus({ preventScroll: true });
+  }
+
+  function closeAlbum() {
+    if (!albumOverlay || albumOverlay.hidden) return;
+    albumOverlay.hidden = true;
+    if (!lightbox || !lightbox.open) document.body.style.overflow = "";
+  }
+
+  function renderReviewCard(r, i) {
+    const author = lang === "en" ? pick("review.author." + i, r.author) : r.author;
+    return `
+      <article class="review-card">
+        <div class="review-top">
+          <span class="review-pub">${esc(author)}</span>
+          ${r.rating ? `<span class="review-rating">${esc(r.rating)}</span>` : ""}
+        </div>
+        <p>${esc(r.excerpt)}</p>
+        ${r.quote ? `<p class="review-quote">«${esc(r.quote).replace(/^«|»$/g, "")}»</p>` : ""}
+        <div class="review-meta">
+          <span>${esc(r.source)}${r.year ? ` · ${esc(r.year)}` : ""}</span>
+          ${r.url && r.url !== "#" ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(T("ui.read"))}</a>` : ""}
+        </div>
+      </article>`;
+  }
+
+  if (albumOverlay) {
+    albumOverlay.addEventListener("click", (e) => { if (e.target === albumOverlay) closeAlbum(); });
+    $("#albumClose").addEventListener("click", closeAlbum);
+  }
+
+  /* ---------- videos ---------- */
+  function renderVideos() {
+    const grid = $("#videoGrid");
+    if (!grid) return;
+    grid.innerHTML = DATA.videos.map((v) => `
+      <button class="video reveal" data-video="${esc(v.youtubeId)}" aria-label="${esc(v.title)}">
+        <img src="${esc(v.thumb)}" alt="" loading="lazy">
+        <span class="video-play" aria-hidden="true"></span>
+        <span class="video-info">
+          <strong>${esc(v.title)}</strong>
+          <span>${esc(v.date)}${v.note ? " · " + esc(v.note) : ""}</span>
+        </span>
+      </button>`).join("");
+    observeReveal();
+  }
+
+  /* ---------- news ---------- */
+  function renderNews() {
+    const list = $("#newsList");
+    if (!list) return;
+    const order = [...DATA.news].map((n, idx) => ({ ...n, idx })).sort((a, b) => b.date.localeCompare(a.date));
+    list.innerHTML = order.map((n) => `
+      <article class="news-item reveal">
+        <time class="news-date" datetime="${esc(n.date)}">${esc(fmtDate(n.date))}</time>
+        <div>
+          <h3>${esc(pick("news.title." + n.idx, n.title))}</h3>
+          <p>${esc(pick("news.text." + n.idx, n.text))}</p>
+        </div>
+        <span class="news-tag">${esc(pick("news.tag." + n.idx, n.tag))}</span>
+      </article>`).join("");
+    observeReveal();
+  }
+
+  /* ---------- photo albums ---------- */
+  function renderPhotoAlbums() {
+    const wrap = $("#photoAlbums");
+    if (!wrap) return;
+    wrap.innerHTML = DATA.albumsPhotos.map((a, i) => `
+      <button class="photo-album reveal" data-gallery="${esc(a.id)}" style="transition-delay:${Math.min(i, 5) * 50}ms" aria-label="${esc(a.title)}">
+        <img src="${esc(a.cover)}" alt="${esc(a.title)}" loading="lazy">
+        <span class="badge">${esc(T("ui.photos", a.photos.length))}</span>
+        <span class="photo-album-info">
+          <strong>${esc(a.title)}</strong>
+          <span>${esc(T("ui.open"))}</span>
+        </span>
+      </button>`).join("");
+    observeReveal();
+  }
+
+  /* ---------- gallery pop ---------- */
+  const pop = $("#galleryPop");
+  function openGallery(id) {
+    const g = DATA.albumsPhotos.find((a) => a.id === id);
+    if (!g) return;
+    pop.innerHTML = `
+      <div class="gallery-pop-inner" data-gallery-id="${esc(g.id)}">
+        <div class="gallery-top">
+          <h3>${esc(g.title)} <span class="dim" style="font-family:var(--font-m);font-size:13px;font-weight:400">${esc(T("ui.photos", g.photos.length))}</span></h3>
+          <button class="btn" data-close-gallery>${esc(T("ui.close"))}</button>
+        </div>
+        <div class="gallery-grid">
+          ${g.photos.map((p, idx) => `
+            <figure data-lb-idx="${idx}">
+              <img src="${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy">
+              <figcaption>${esc(p.caption)}</figcaption>
+            </figure>`).join("")}
+        </div>
+      </div>`;
+    pop.hidden = false;
+    document.body.style.overflow = "hidden";
+    pop.scrollTop = 0;
+    document.addEventListener("keydown", escGallery);
+  }
+  function closeGallery() {
+    pop.hidden = true;
+    pop.innerHTML = "";
+    if (!lightbox || !lightbox.open) document.body.style.overflow = "";
+    document.removeEventListener("keydown", escGallery);
+  }
+  function escGallery(e) { if (e.key === "Escape") closeGallery(); }
+
+  pop.addEventListener("click", (e) => {
+    if (e.target === pop || e.target.closest("[data-close-gallery]")) closeGallery();
+    const fig = e.target.closest("figure[data-lb-idx]");
+    if (fig) {
+      const gid = pop.querySelector("[data-gallery-id]")?.dataset.galleryId;
+      const photos = gid ? DATA.albumsPhotos.find((a) => a.id === gid).photos : DATA.albumsPhotos[0].photos;
+      openLightbox(photos, Number(fig.dataset.lbIdx));
+    }
+  });
+
+  /* ---------- lightbox ---------- */
+  const lightbox = $("#lightbox");
+  const lbImg = $("#lbImg");
+  const lbCount = $("#lbCount");
+  let lbPhotos = [], lbIdx = 0;
+  function openLightbox(photos, idx) {
+    lbPhotos = photos; lbIdx = idx;
+    updateLightbox();
+    if (!lightbox.open) lightbox.showModal();
+  }
+  function updateLightbox() {
+    const p = lbPhotos[lbIdx];
+    lbImg.src = p.src; lbImg.alt = p.caption || "";
+    lbCount.textContent = `${lbIdx + 1} / ${lbPhotos.length}`;
+  }
+  function stepLightbox(d) {
+    lbIdx = (lbIdx + d + lbPhotos.length) % lbPhotos.length;
+    updateLightbox();
+  }
+  if (lightbox) {
+    $("#lbPrev").addEventListener("click", () => stepLightbox(-1));
+    $("#lbNext").addEventListener("click", () => stepLightbox(1));
+    $("#lightboxClose").addEventListener("click", () => lightbox.close());
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.close(); });
+    lightbox.addEventListener("close", () => { if (!pop || pop.hidden) document.body.style.overflow = ""; });
+    lightbox.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") stepLightbox(-1);
+      if (e.key === "ArrowRight") stepLightbox(1);
+    });
+  }
+
+  /* ---------- reviews list ---------- */
+  function renderReviews() {
+    const wrap = $("#reviewsList");
+    if (!wrap) return;
+    const sorted = [...DATA.reviews].map((r, i) => ({ ...r, i })).sort((a, b) => b.date.localeCompare(a.date));
+    wrap.innerHTML = sorted.map((r) => {
+      const author = lang === "en" ? pick("review.author." + r.i, r.author) : r.author;
+      return `
+        <a class="review-strip reveal" href="#" data-open-album="${esc(r.album)}">
+          <img src="${esc(r.thumb)}" alt="" loading="lazy">
+          <div>
+            <span class="review-meta">${esc(author)} · ${esc(fmtDate(r.date))}${r.rating ? " · " + esc(r.rating) : ""}</span>
+            <h3>${esc(r.title)}</h3>
+            <p>${esc(r.excerpt)}</p>
+          </div>
+        </a>`;
+    }).join("");
+    observeReveal();
+  }
+
+  /* ---------- global click/focus delegation ---------- */
+  document.addEventListener("click", (e) => {
+    const alb = e.target.closest("[data-album]");
+    if (alb) { openAlbum(alb.dataset.album); return; }
+    const openAlb = e.target.closest("[data-open-album]");
+    if (openAlb) { e.preventDefault(); openAlbum(openAlb.dataset.openAlbum); return; }
+    const gal = e.target.closest("[data-gallery]");
+    if (gal) { openGallery(gal.dataset.gallery); return; }
+    const langBtn = e.target.closest("#langToggle, [data-lang-switch]");
+    if (langBtn) { e.preventDefault(); setLang(lang === "en" ? "ru" : "en"); }
+  });
+  // video iframe (not an event handler on replaced node)
+  document.addEventListener("click", (e) => {
+    const v = e.target.closest(".video[data-video]");
+    if (v) {
+      const id = v.dataset.video;
+      v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0" title="${esc(v.getAttribute("aria-label"))}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    }
+  });
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && albumOverlay && !albumOverlay.hidden) closeAlbum();
+  });
+
+  /* ---------- mobile nav ---------- */
+  const burger = $("#burger");
+  const nav = $("#nav");
+  if (burger && nav) {
+    burger.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      burger.setAttribute("aria-expanded", String(open));
+    });
+    $$("a", nav).forEach((a) => a.addEventListener("click", () => {
+      nav.classList.remove("open");
+      burger.setAttribute("aria-expanded", "false");
+    }));
+  }
+
+  /* ---------- scroll spy ---------- */
+  const spySections = $$("main section[id]");
+  const navLinks = $$(".nav a");
+  if ("IntersectionObserver" in window && spySections.length) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    spySections.forEach((s) => spy.observe(s));
+  }
+
+  /* ---------- reveal ---------- */
+  let revealObserver;
+  function observeReveal() {
+    if (!("IntersectionObserver" in window)) {
+      $$(".reveal").forEach((el) => el.classList.add("in"));
+      return;
+    }
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add("in");
+            revealObserver.unobserve(en.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -8% 0px" });
+    }
+    $$(".reveal:not(.in)").forEach((el) => revealObserver.observe(el));
+  }
+
+  function renderAll() {
+    renderAlbums();
+    renderVideos();
+    renderNews();
+    renderPhotoAlbums();
+    renderReviews();
+    observeReveal();
+  }
+
+  initStatic();
+  applyStatic();
+  renderAll();
+})();
