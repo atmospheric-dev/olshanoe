@@ -516,3 +516,10 @@ section[id] { scroll-margin-top: 76px; }
 @media (max-width: 640px) {
   .sec-head .btn { flex: 1 1 100%; }
 }
+
+.chip-row.genres { margin-top: 20px; }
+.credits { margin: 14px 0 0; display: grid; gap: 10px; }
+.credits div { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line, rgba(255,255,255,.08)); }
+.credits dt { font-family: var(--font-m); font-size: 13px; color: var(--dim); }
+.credits dd { margin: 0; font-size: 15px; }
+@media (max-width: 640px) { .credits div { grid-template-columns: 1fr; gap: 4px; } }
