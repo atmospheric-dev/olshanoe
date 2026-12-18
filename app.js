@@ -29,6 +29,7 @@
     "ui.open": "Открыть альбом",
     "ui.tracks": (n) => `Трек-лист · ${n} ${plural(n, ["трек", "трека", "треков"])}`,
     "ui.reviews": "Рецензии",
+    "ui.credits": "Трек-лист и участники записи",
     "ui.reviewsEmpty": "Рецензий на этот релиз пока нет.",
     "ui.read": "Читать рецензию целиком",
     "ui.listen": "Слушать на Bandcamp",
@@ -60,7 +61,7 @@
     return al.title;
   }
   function albumDesc(al) {
-    return lang === "en" ? pick("album.desc." + al.id, al.description) : al.description;
+    return lang === "en" ? pick("album.desc." + al.id, al.descriptionEn || al.description) : al.description;
   }
 
   const reviewsFor = (albumId) => DATA.reviews.filter((r) => r.album === albumId);
@@ -192,14 +193,22 @@
           <a class="btn btn-primary" href="${esc(al.bandcamp)}" target="_blank" rel="noopener">${esc(T("ui.listen"))}</a>
         </div>
       </div>
-      <div class="chip">${esc(T("ui.tracks", al.tracks.length))}</div>
-      <ol class="tracks" style="margin-top:14px">
-        ${al.tracks.map((t) => `<li>${esc(t)}</li>`).join("")}
-      </ol>
-      <h3 class="sub-head">${esc(T("ui.reviews"))} <span>${revs.length}</span></h3>
-      <div class="reviews">
-        ${revs.length ? revs.map((r, i) => renderReviewCard(r, i)).join("") : `<p class="empty">${esc(T("ui.reviewsEmpty"))}</p>`}
-      </div>`;
+      ${al.genres && al.genres.length ? `<div class="chip-row genres">${al.genres.map((g) => `<span class="chip">${esc(g)}</span>`).join("")}</div>` : ""}
+      ${al.tracks && al.tracks.length ? `
+        <div class="chip">${esc(T("ui.tracks", al.tracks.length))}</div>
+        <ol class="tracks" style="margin-top:14px">
+          ${al.tracks.map((t) => `<li>${esc(t)}</li>`).join("")}
+        </ol>` : ""}
+      ${al.credits && al.credits.length ? `
+        <h3 class="sub-head">${esc(T("ui.credits"))}</h3>
+        <dl class="credits">
+          ${al.credits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}
+        </dl>` : ""}
+      ${revs.length ? `
+        <h3 class="sub-head">${esc(T("ui.reviews"))} <span>${revs.length}</span></h3>
+        <div class="reviews">
+          ${revs.map((r, i) => renderReviewCard(r, i)).join("")}
+        </div>` : ""}`;
     albumOverlay.hidden = false;
     document.body.style.overflow = "hidden";
     albumOverlay.querySelector(".album-overlay-in").scrollTop = 0;
