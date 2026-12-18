@@ -9,19 +9,19 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-page="home">
   <header class="top" id="top">
     <div class="wrap top-in">
-      <a class="logo" href="#top" aria-label="Olshanoe — на главную">
+      <a class="logo" href="index.html" aria-label="Olshanoe — на главную">
         <span class="logo-mark" aria-hidden="true"></span>
         <span class="logo-txt">OLSHANOE</span>
       </a>
       <nav class="nav" id="nav" aria-label="Основная навигация">
         <a href="#about" data-i18n="nav.about">О группе</a>
         <a href="#discography" data-i18n="nav.discography">Дискография</a>
-        <a href="#videos" data-i18n="nav.videos">Видео</a>
+        <a href="videos.html" data-i18n="nav.videos">Видео</a>
         <a href="#news" data-i18n="nav.news">Новости</a>
-        <a href="#photos" data-i18n="nav.photos">Фото</a>
+        <a href="photos.html" data-i18n="nav.photos">Фото</a>
         <a href="#press" data-i18n="nav.press">Для лейблов</a>
       </nav>
       <button class="lang" id="langToggle" type="button" aria-label="Switch site language">EN</button>
@@ -77,7 +77,11 @@
     <section class="section section-alt" id="discography">
       <div class="wrap">
         <p class="eyebrow" data-i18n="disco.eyebrow">02 — Дискография</p>
-        <h2 data-i18n="disco.title">Дискография</h2>
+        <div class="sec-head">
+          <h2 data-i18n="disco.title">Дискография</h2>
+          <a class="btn" href="videos.html" data-i18n="disco.videosBtn">Видеоклипы, фильмы и концертные записи</a>
+          <a class="btn" href="photos.html" data-i18n="disco.photosBtn">Фотоальбомы</a>
+        </div>
         <p class="lead narrow" data-i18n="disco.lead">Восемь релизов с 2019 года. Нажмите на обложку, чтобы открыть альбом, трек-лист и все существующие рецензии.</p>
         <div class="album-grid" id="albumGrid"></div>
         <h3 class="sub-head" style="margin-top:56px" data-i18n="disco.reviewsHead">Рецензии прессы</h3>
@@ -85,37 +89,19 @@
       </div>
     </section>
 
-    <section class="section" id="videos">
+    <section class="section" id="news">
       <div class="wrap">
-        <p class="eyebrow" data-i18n="videos.eyebrow">03 — Видео</p>
-        <h2 data-i18n="videos.title">Видеоклипы</h2>
-        <div class="video-grid" id="videoGrid"></div>
-        <p class="more"><a class="btn" href="https://www.youtube.com/@olshanoe_band" target="_blank" rel="noopener" data-i18n="videos.more">Все видео на YouTube</a></p>
-      </div>
-    </section>
-
-    <section class="section section-alt" id="news">
-      <div class="wrap">
-        <p class="eyebrow" data-i18n="news.eyebrow">04 — Новости</p>
+        <p class="eyebrow" data-i18n="news.eyebrow">03 — Новости</p>
         <h2 data-i18n="news.title">Новости группы</h2>
         <div class="news-list" id="newsList"></div>
         <p class="more"><a class="btn" href="https://t.me/olshanoe_band" target="_blank" rel="noopener" data-i18n="news.more">Подписаться на Telegram</a></p>
       </div>
     </section>
 
-    <section class="section" id="photos">
-      <div class="wrap">
-        <p class="eyebrow" data-i18n="photos.eyebrow">05 — Фото</p>
-        <h2 data-i18n="photos.title">Фотоальбомы</h2>
-        <p class="lead narrow" data-i18n="photos.lead">Концертные съёмки, студия и закулисье. Откройте альбом, чтобы посмотреть все кадры.</p>
-        <div class="photo-albums" id="photoAlbums"></div>
-      </div>
-    </section>
-
     <section class="section section-alt" id="press">
       <div class="wrap two-col press">
         <div>
-          <p class="eyebrow" data-i18n="press.eyebrow">06 — Для лейблов и прессы</p>
+          <p class="eyebrow" data-i18n="press.eyebrow">04 — Для лейблов и прессы</p>
           <h2 data-i18n="press.title">Пресс-кит</h2>
           <p class="lead" data-i18n="press.lead">Всё для подписания, рецензий и букинга — в одном месте.</p>
           <ul class="checklist">

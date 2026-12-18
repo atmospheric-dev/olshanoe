@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фотоальбомы — Olshanoe</title>
+  <meta name="description" id="metaDesc" content="Olshanoe — фотоальбомы: концерты, студия, закулисье и тур.">
+  <meta name="theme-color" content="#0e0f13">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="photos">
+  <header class="top" id="top">
+    <div class="wrap top-in">
+      <a class="logo" href="index.html" aria-label="Olshanoe — на главную">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span class="logo-txt">OLSHANOE</span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Основная навигация">
+        <a href="index.html#about" data-i18n="nav.about">О группе</a>
+        <a href="index.html#discography" data-i18n="nav.discography">Дискография</a>
+        <a href="videos.html" data-i18n="nav.videos">Видео</a>
+        <a href="index.html#news" data-i18n="nav.news">Новости</a>
+        <a href="photos.html" data-i18n="nav.photos">Фото</a>
+        <a href="index.html#press" data-i18n="nav.press">Для лейблов</a>
+      </nav>
+      <button class="lang" id="langToggle" type="button" aria-label="Switch site language">EN</button>
+      <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <a class="back-link" href="index.html" data-i18n-page="page.back">На главную</a>
+        <p class="eyebrow" data-i18n="photos.eyebrow">05 — Фото</p>
+        <h1 data-i18n="photos.title">Фотоальбомы</h1>
+        <p class="lead" data-i18n-page="photos.lead">Концертные съёмки, студия и закулисье. Откройте альбом, чтобы посмотреть все кадры.</p>
+      </div>
+    </section>
+
+    <section class="section page-section">
+      <div class="wrap">
+        <div class="photo-albums" id="photoAlbums"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span>© 2019—2026 Olshanoe</span>
+      <span class="dim" data-i18n="foot.note">Материалы сайта — демонстрационные и требуют замены реальными данными.</span>
+    </div>
+  </footer>
+
+  <dialog class="modal lightbox" id="lightbox" aria-label="Просмотр фото">
+    <button class="modal-close" id="lightboxClose" aria-label="Закрыть">×</button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Предыдущее фото">‹</button>
+    <img id="lbImg" src="" alt="">
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Следующее фото">›</button>
+    <p class="lb-count" id="lbCount"></p>
+  </dialog>
+
+  <div class="gallery-pop" id="galleryPop" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

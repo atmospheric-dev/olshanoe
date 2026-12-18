@@ -68,9 +68,37 @@
   /* ---------- static text ---------- */
   function applyStatic() {
     document.documentElement.lang = lang;
-    document.title = lang === "en" ? pick("meta.title", document.title) : "Olshanoe — официальный сайт группы";
+    const page = document.body.dataset.page || "home";
+    const titles = {
+      home: { ru: "Olshanoe — официальный сайт группы", en: "Olshanoe — official band website" },
+      videos: { ru: "Видеоклипы, фильмы и концертные записи — Olshanoe", en: "Videos, films & live recordings — Olshanoe" },
+      photos: { ru: "Фотоальбомы — Olshanoe", en: "Photo albums — Olshanoe" }
+    };
+    const descs = {
+      home: { ru: "Olshanoe — биография, дискография с рецензиями, новости группы и пресс-кит.", en: "Olshanoe — biography, discography with reviews, band news and press kit." },
+      videos: { ru: "Olshanoe — видеоклипы, документальные и концертные фильмы, концертные записи.", en: "Olshanoe — music videos, concert films and live recordings." },
+      photos: { ru: "Olshanoe — фотоальбомы: концерты, студия, закулисье и тур.", en: "Olshanoe — photo albums: live, studio, backstage and tours." }
+    };
+    document.title = titles[page][lang] || titles.home[lang];
     const md = $("#metaDesc");
-    if (md) md.setAttribute("content", lang === "en" ? pick("meta.desc", md.getAttribute("content")) : "Olshanoe — биография, дискография, рецензии, видеоклипы, новости и фото группы. Для лейблов и прессы.");
+    if (md) md.setAttribute("content", descs[page][lang] || descs.home[lang]);
+    $$("[data-i18n-page]").forEach((el) => {
+      const key = el.dataset.i18nPage;
+      if (lang === "en") {
+        const v = I18N.en && I18N.en[key];
+        if (v !== undefined) { if (el.dataset.i18nMode === "html") el.innerHTML = v; else el.textContent = v; }
+      } else {
+        if (RU_PAGE_TEXT[key]) el.textContent = RU_PAGE_TEXT[key];
+        else if (el.dataset.i18nMode === "html") el.innerHTML = el.dataset.ruHtml; else el.textContent = el.dataset.ruText;
+      }
+    });
+    document.querySelectorAll("[data-nav]").forEach((a) => {
+      const href = a.dataset.nav;
+      if (!href || href.startsWith("#") || href.startsWith("http")) return;
+      const clean = href.split("?")[0].split("#")[0];
+      a.setAttribute("href", clean + (lang === "en" ? "?lang=en" : "") + (href.includes("#") ? href.slice(href.indexOf("#")) : ""));
+    });
+    if (typeof setPageActive === "function") setPageActive();
     $$("[data-i18n]").forEach((el) => {
       const v = lang === "en" ? I18N.en && I18N.en[el.dataset.i18n] : el.dataset.ruText;
       if (v !== undefined) el.textContent = v;
@@ -91,10 +119,19 @@
     }
   }
 
+  const RU_PAGE_TEXT = {
+    "videos.lead": "Официальные клипы, документальные и концертные фильмы, концертные записи. Нажмите на карточку, чтобы включить.",
+    "photos.lead": "Концертные съёмки, студия и закулисье. Откройте альбом, чтобы посмотреть все кадры."
+  };
   function initStatic() {
     $$("[data-i18n]").forEach((el) => { el.dataset.ruText = el.textContent; });
     $$("[data-i18n-html]").forEach((el) => { el.dataset.ruHtml = el.innerHTML; });
     $$("[data-i18n-alt]").forEach((el) => { el.dataset.ruAlt = el.alt; });
+    $$("[data-i18n-page]").forEach((el) => {
+      el.dataset.i18nMode = el.dataset.i18nPageMode || "";
+      if (el.dataset.i18nMode === "html") el.dataset.ruHtml = el.innerHTML; else el.dataset.ruText = el.textContent;
+    });
+    $$("[data-nav]").forEach((a) => { a.dataset.nav = a.getAttribute("href") || ""; });
   }
 
   function setLang(next) {
@@ -202,12 +239,12 @@
     const grid = $("#videoGrid");
     if (!grid) return;
     grid.innerHTML = DATA.videos.map((v) => `
-      <button class="video reveal" data-video="${esc(v.youtubeId)}" aria-label="${esc(v.title)}">
-        <img src="${esc(v.thumb)}" alt="" loading="lazy">
+      <button class="video reveal" data-video="${esc(v.youtubeId)}" data-start="${v.start || 0}" aria-label="${esc(v.title)}" style="background-image:url('https://i.ytimg.com/vi/${esc(v.youtubeId)}/hqdefault.jpg')">
+        <img src="${esc(v.thumb || "https://i.ytimg.com/vi/" + v.youtubeId + "/hqdefault.jpg")}" alt="" loading="lazy">
         <span class="video-play" aria-hidden="true"></span>
         <span class="video-info">
           <strong>${esc(v.title)}</strong>
-          <span>${esc(v.date)}${v.note ? " · " + esc(v.note) : ""}</span>
+          <span>${esc(v.date)}${v.note ? " · " + esc(lang === "en" ? pick("video.noteShort." + v.id, v.note) : v.note) : ""}</span>
         </span>
       </button>`).join("");
     observeReveal();
@@ -247,7 +284,7 @@
   }
 
   /* ---------- gallery pop ---------- */
-  const pop = $("#galleryPop");
+  const pop = $("#galleryPop") || { hidden: true, innerHTML: "", scrollTop: 0, addEventListener() {} };
   function openGallery(id) {
     const g = DATA.albumsPhotos.find((a) => a.id === id);
     if (!g) return;
@@ -278,7 +315,7 @@
   }
   function escGallery(e) { if (e.key === "Escape") closeGallery(); }
 
-  pop.addEventListener("click", (e) => {
+  if (typeof pop.addEventListener === "function") pop.addEventListener("click", (e) => {
     if (e.target === pop || e.target.closest("[data-close-gallery]")) closeGallery();
     const fig = e.target.closest("figure[data-lb-idx]");
     if (fig) {
@@ -294,6 +331,7 @@
   const lbCount = $("#lbCount");
   let lbPhotos = [], lbIdx = 0;
   function openLightbox(photos, idx) {
+    if (!lightbox) return;
     lbPhotos = photos; lbIdx = idx;
     updateLightbox();
     if (!lightbox.open) lightbox.showModal();
@@ -355,7 +393,10 @@
     const v = e.target.closest(".video[data-video]");
     if (v) {
       const id = v.dataset.video;
-      v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0" title="${esc(v.getAttribute("aria-label"))}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      const st = Number(v.dataset.start || 0);
+      const label = v.getAttribute("aria-label");
+      v.classList.add("is-playing");
+      v.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0${st ? "&start=" + st : ""}" title="${esc(label)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
     }
   });
 
@@ -378,9 +419,19 @@
     }));
   }
 
-  /* ---------- scroll spy ---------- */
-  const spySections = $$("main section[id]");
+  /* ---------- nav active ---------- */
+  const pageName = document.body.dataset.page || "home";
   const navLinks = $$(".nav a");
+  const isActive = (a) => {
+    const href = (a.getAttribute("href") || "").split("?")[0].split("#")[0];
+    return pageName !== "home" && href === pageName + ".html";
+  };
+  function setPageActive() { navLinks.forEach((a) => a.classList.toggle("active", isActive(a))); }
+  setPageActive();
+
+  /* ---------- scroll spy ---------- */
+  setPageActive();
+  const spySections = $$("main section[id]");
   if ("IntersectionObserver" in window && spySections.length) {
     const spy = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
