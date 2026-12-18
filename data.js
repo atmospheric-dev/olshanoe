@@ -11,6 +11,10 @@ window.OLSHANOE_DATA = {
     facebook: "https://www.facebook.com/olshanoe/"
   },
 
+  meta: {
+    updated: "2026-12-18"
+  },
+
   albums: [
     {
       id: "nebo-2026",
