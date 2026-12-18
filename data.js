@@ -212,11 +212,17 @@ window.OLSHANOE_DATA = {
   ],
 
   videos: [
-    { id: "v1", title: "Небо", date: "2026", youtubeId: "dQw4w9WgXcQ", thumb: "assets/img/covers/nebo-2026.jpg", note: "официальный клип" },
-    { id: "v2", title: "Камень", date: "2024", youtubeId: "dQw4w9WgXcQ", thumb: "assets/img/covers/kamen-2024.jpg", note: "официальный клип" },
-    { id: "v3", title: "Тишина", date: "2023", youtubeId: "dQw4w9WgXcQ", thumb: "assets/img/covers/tishina-2023.jpg", note: "live session" },
-    { id: "v4", title: "Пепел", date: "2022", youtubeId: "dQw4w9WgXcQ", thumb: "assets/img/covers/pepel-2022.jpg", note: "официальный клип" },
-    { id: "v5", title: "Север (live)", date: "2021", youtubeId: "dQw4w9WgXcQ", thumb: "assets/img/covers/sever-2021.jpg", note: "концертная запись" }
+    { id: "v01", title: "Последняя песня заброшенной деревни", date: "2019", youtubeId: "HC5in934Sw8", note: "концертный фильм", start: 247 },
+    { id: "v02", title: "Лён", date: "2020", youtubeId: "-eiUbZqOel4", note: "официальный клип" },
+    { id: "v03", title: "Плач Нау", date: "2021", youtubeId: "8xQCRsyFNMg", note: "официальный клип" },
+    { id: "v04", title: "24.11.23 · DEPRESSIVFEST, Москва", date: "2023-11-24", youtubeId: "B1XkI5ezSmo", note: "концерт" },
+    { id: "v05", title: "Чудеса · ABYSSFEST, 25.11.2023", date: "2023-11-25", youtubeId: "sfDM39yvDng", note: "концерт" },
+    { id: "v06", title: "Пока лес не скроет тень", date: "2024", youtubeId: "wBDvoOPfICU", note: "сибирская легенда" },
+    { id: "v07", title: "Sibiriada · Волчья яма, 14.09.24", date: "2024-09-14", youtubeId: "VURUGGzFniE", note: "концерт" },
+    { id: "v08", title: "Silenthomia · Only Fetish Fest, 22.03.2025", date: "2025-03-22", youtubeId: "3us2K0egLs0", note: "концерт" },
+    { id: "v09", title: "Post factum 2019—2024", date: "2025", youtubeId: "UCtzllJdoyw", note: "документальный фильм · английские субтитры", start: 7 },
+    { id: "v10", title: "Black Spruce Forest, White Snow", date: "2025", youtubeId: "WjqMD2XoMgY", note: "концерт" },
+    { id: "v11", title: "Trail of Tears", date: "2026", youtubeId: "BmhBb4cvyBk", note: "официальный клип" }
   ],
 
   news: [

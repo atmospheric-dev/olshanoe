@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Видеоклипы, фильмы и концертные записи — Olshanoe</title>
+  <meta name="description" id="metaDesc" content="Olshanoe — видеоклипы, документальные и концертные фильмы, концертные записи.">
+  <meta name="theme-color" content="#0e0f13">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="videos">
+  <header class="top" id="top">
+    <div class="wrap top-in">
+      <a class="logo" href="index.html" aria-label="Olshanoe — на главную">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span class="logo-txt">OLSHANOE</span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Основная навигация">
+        <a href="index.html#about" data-i18n="nav.about">О группе</a>
+        <a href="index.html#discography" data-i18n="nav.discography">Дискография</a>
+        <a href="videos.html" data-i18n="nav.videos">Видео</a>
+        <a href="index.html#news" data-i18n="nav.news">Новости</a>
+        <a href="photos.html" data-i18n="nav.photos">Фото</a>
+        <a href="index.html#press" data-i18n="nav.press">Для лейблов</a>
+      </nav>
+      <button class="lang" id="langToggle" type="button" aria-label="Switch site language">EN</button>
+      <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wrap">
+        <a class="back-link" href="index.html" data-i18n-page="page.back">На главную</a>
+        <p class="eyebrow" data-i18n="videos.eyebrow">03 — Видео</p>
+        <h1 data-i18n="videos.title">Видеоклипы, фильмы и концертные записи</h1>
+        <p class="lead" data-i18n-page="videos.lead">Официальные клипы, документальные и концертные фильмы, концертные записи. Нажмите на карточку, чтобы включить.</p>
+      </div>
+    </section>
+
+    <section class="section page-section">
+      <div class="wrap">
+        <div class="video-grid" id="videoGrid"></div>
+        <p class="more"><a class="btn" href="https://www.youtube.com/@olshanoe_band" target="_blank" rel="noopener" data-i18n="videos.more">Все видео на YouTube</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span>© 2019—2026 Olshanoe</span>
+      <span class="dim" data-i18n="foot.note">Материалы сайта — демонстрационные и требуют замены реальными данными.</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
