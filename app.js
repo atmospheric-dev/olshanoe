@@ -269,9 +269,9 @@
         <time class="news-date" datetime="${esc(n.date)}">${esc(fmtDate(n.date))}</time>
         <div>
           <h3>${esc(pick("news.title." + n.idx, n.title))}</h3>
-          <p>${esc(pick("news.text." + n.idx, n.text))}</p>
+          ${n.text ? `<p>${esc(pick("news.text." + n.idx, n.text))}</p>` : ""}
         </div>
-        <span class="news-tag">${esc(pick("news.tag." + n.idx, n.tag))}</span>
+        ${n.tag ? `<span class="news-tag">${esc(pick("news.tag." + n.idx, n.tag))}</span>` : ""}
       </article>`).join("");
     observeReveal();
   }
