@@ -183,6 +183,19 @@ window.OLSHANOE_DATA = {
       en: { title: "Fragments" },
       folder: "assets/img/photos/fragmenty",
       count: 9
+    },
+    {
+      id: "volchya-yama-2024",
+      title: "Фестиваль «Волчья Яма»",
+      date: "13.09.2024",
+      place: "Новосибирск, лофт-парк «Подземка»",
+      photographer: "Катерина Сфорца",
+      en: {
+        title: "Volchya Yama Festival",
+        place: "Novosibirsk, Podzemka loft park"
+      },
+      folder: "assets/img/photos/volchya-yama-2024",
+      count: 11
     }
   ],
 
