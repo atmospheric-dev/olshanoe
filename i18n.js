@@ -101,8 +101,10 @@
 
       "gallery.title.doom-v-letnyuyu-noch": "Doom В летнюю ночь",
       "gallery.title.fragmenty": "Fragments",
+      "gallery.title.volchya-yama-2024": "Volchya Yama Festival",
       "photo.photographerPrefix": "Photographer: ",
       "photo.photographer.doom-v-letnyuyu-noch": "Arseny Vinogradov",
+      "photo.photographer.volchya-yama-2024": "Katerina Sforza",
 
       "review.author.1": "Northern Post",
       "review.author.2": "Indie Radar",
