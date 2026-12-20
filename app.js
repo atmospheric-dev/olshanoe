@@ -78,7 +78,7 @@
     const descs = {
       home: { ru: "Olshanoe — биография, дискография с рецензиями, новости группы и пресс-кит.", en: "Olshanoe — biography, discography with reviews, band news and press kit." },
       videos: { ru: "Olshanoe — видеоклипы, документальные и концертные фильмы, концертные записи.", en: "Olshanoe — music videos, concert films and live recordings." },
-      photos: { ru: "Olshanoe — фотоальбомы: концерты, студия, закулисье и тур.", en: "Olshanoe — photo albums: live, studio, backstage and tours." }
+      photos: { ru: "Olshanoe — фотоальбомы группы.", en: "Olshanoe — band photo albums." }
     };
     document.title = titles[page][lang] || titles.home[lang];
     const md = $("#metaDesc");
@@ -122,7 +122,7 @@
 
   const RU_PAGE_TEXT = {
     "videos.lead": "Официальные клипы, документальные и концертные фильмы, концертные записи. Нажмите на карточку, чтобы включить.",
-    "photos.lead": "Концертные съёмки, студия и закулисье. Откройте альбом, чтобы посмотреть все кадры."
+    "photos.lead": "Концертные съёмки и другие фотографии группы. Откройте альбом, чтобы посмотреть все кадры."
   };
   function initStatic() {
     $$("[data-i18n]").forEach((el) => { el.dataset.ruText = el.textContent; });
@@ -277,37 +277,81 @@
   }
 
   /* ---------- photo albums ---------- */
+  function galleryTitle(g) {
+    return lang === "en" ? pick("gallery.title." + g.id, (g.en && g.en.title) || g.title) : g.title;
+  }
+  function galleryMeta(g) {
+    if (lang !== "en") return [g.date, g.place, g.photographer ? `Фотограф: ${g.photographer}` : ""].filter(Boolean);
+    return [
+      g.date,
+      (g.en && g.en.place) || g.place,
+      g.photographer ? pick("photo.photographerPrefix", "Photographer: ") + (pick("photo.photographer." + g.id, g.photographer)) : ""
+    ].filter(Boolean);
+  }
+  function galleryPhotos(g) {
+    if (Array.isArray(g.photos) && g.photos.length) return g.photos;
+    const folder = g.folder || "";
+    const n = Number(g.count) || 0;
+    return Array.from({ length: n }, (_, i) => {
+      const num = String(i + 1).padStart(2, "0");
+      return { src: `${folder}/${num}.jpg`, caption: "" };
+    });
+  }
+  const photoSrc = (p) => p.src;
+  function photoPlaceholder(p) {
+    const label = p.src.split("/").pop();
+    return `data:image/svg+xml;charset=utf-8,` + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="#16181e"/><text x="400" y="310" fill="#6b6f7a" font-family="monospace" font-size="36" text-anchor="middle">${label}</text></svg>`
+    );
+  }
+
   function renderPhotoAlbums() {
     const wrap = $("#photoAlbums");
     if (!wrap) return;
-    wrap.innerHTML = DATA.albumsPhotos.map((a, i) => `
-      <button class="photo-album reveal" data-gallery="${esc(a.id)}" style="transition-delay:${Math.min(i, 5) * 50}ms" aria-label="${esc(a.title)}">
-        <img src="${esc(a.cover)}" alt="${esc(a.title)}" loading="lazy">
-        <span class="badge">${esc(T("ui.photos", a.photos.length))}</span>
+    wrap.innerHTML = DATA.albumsPhotos.map((a, i) => {
+      const photos = galleryPhotos(a);
+      const cover = a.cover || (photos[0] && photos[0].src);
+      return `
+      <button class="photo-album reveal" data-gallery="${esc(a.id)}" style="transition-delay:${Math.min(i, 5) * 50}ms" aria-label="${esc(galleryTitle(a))}">
+        <img src="${esc(cover)}" alt="${esc(galleryTitle(a))}" loading="lazy" data-fallback="${esc(photoPlaceholder({ src: cover }))}">
+        <span class="badge">${esc(T("ui.photos", photos.length))}</span>
         <span class="photo-album-info">
-          <strong>${esc(a.title)}</strong>
+          <strong>${esc(galleryTitle(a))}</strong>
           <span>${esc(T("ui.open"))}</span>
         </span>
-      </button>`).join("");
+      </button>`;
+    }).join("");
     observeReveal();
   }
+
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (img && img.tagName === "IMG" && img.dataset.fallback && img.src !== img.dataset.fallback) {
+      img.src = img.dataset.fallback;
+    }
+  }, true);
 
   /* ---------- gallery pop ---------- */
   const pop = $("#galleryPop") || { hidden: true, innerHTML: "", scrollTop: 0, addEventListener() {} };
   function openGallery(id) {
     const g = DATA.albumsPhotos.find((a) => a.id === id);
     if (!g) return;
+    const photos = galleryPhotos(g);
+    const meta = galleryMeta(g);
     pop.innerHTML = `
       <div class="gallery-pop-inner" data-gallery-id="${esc(g.id)}">
         <div class="gallery-top">
-          <h3>${esc(g.title)} <span class="dim" style="font-family:var(--font-m);font-size:13px;font-weight:400">${esc(T("ui.photos", g.photos.length))}</span></h3>
+          <div>
+            <h3>${esc(galleryTitle(g))} <span class="dim" style="font-family:var(--font-m);font-size:13px;font-weight:400">${esc(T("ui.photos", photos.length))}</span></h3>
+            ${meta.length ? `<p class="gallery-meta">${esc(meta.join(" · "))}</p>` : ""}
+          </div>
           <button class="btn" data-close-gallery>${esc(T("ui.close"))}</button>
         </div>
         <div class="gallery-grid">
-          ${g.photos.map((p, idx) => `
+          ${photos.map((p, idx) => `
             <figure data-lb-idx="${idx}">
-              <img src="${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy">
-              <figcaption>${esc(p.caption)}</figcaption>
+              <img src="${esc(photoSrc(p))}" alt="${esc(p.caption || galleryTitle(g))}" loading="lazy" data-fallback="${esc(photoPlaceholder(p))}">
+              ${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}
             </figure>`).join("")}
         </div>
       </div>`;
@@ -329,8 +373,8 @@
     const fig = e.target.closest("figure[data-lb-idx]");
     if (fig) {
       const gid = pop.querySelector("[data-gallery-id]")?.dataset.galleryId;
-      const photos = gid ? DATA.albumsPhotos.find((a) => a.id === gid).photos : DATA.albumsPhotos[0].photos;
-      openLightbox(photos, Number(fig.dataset.lbIdx));
+      const g = gid ? DATA.albumsPhotos.find((a) => a.id === gid) : DATA.albumsPhotos[0];
+      if (g) openLightbox(galleryPhotos(g), Number(fig.dataset.lbIdx));
     }
   });
 

@@ -10,7 +10,7 @@ window.OLSHANOE_DATA = {
   },
 
   meta: {
-    updated: "2026-12-18"
+    updated: "2026-12-20"
   },
 
   albums: [
@@ -165,51 +165,24 @@ window.OLSHANOE_DATA = {
 
   albumsPhotos: [
     {
-      id: "live-2024",
-      title: "Live · 2024",
-      cover: "assets/img/photos/live-01.jpg",
-      photos: [
-        { src: "assets/img/photos/live-01.jpg", caption: "Санкт-Петербург, октябрь 2024" },
-        { src: "assets/img/photos/live-02.jpg", caption: "Санкт-Петербург, октябрь 2024" },
-        { src: "assets/img/photos/live-03.jpg", caption: "Москва, ноябрь 2024" },
-        { src: "assets/img/photos/live-04.jpg", caption: "Москва, ноябрь 2024" }
-      ]
+      id: "doom-v-letnyuyu-noch",
+      title: "Doom В летнюю ночь",
+      date: "04.07.2026",
+      place: "Москва, клуб GLASTONBERRY",
+      photographer: "Арсений Виноградов",
+      en: {
+        title: "Doom В летнюю ночь",
+        place: "Moscow, GLASTONBERRY club"
+      },
+      folder: "assets/img/photos/doom-v-letnyuyu-noch",
+      count: 12
     },
     {
-      id: "live-2025",
-      title: "Live · 2025",
-      cover: "assets/img/photos/live-05.jpg",
-      photos: [
-        { src: "assets/img/photos/live-05.jpg", caption: "Казань, март 2025" },
-        { src: "assets/img/photos/live-06.jpg", caption: "Екатеринбург, апрель 2025" }
-      ]
-    },
-    {
-      id: "studio-2024",
-      title: "Студия · «Камень»",
-      cover: "assets/img/photos/studio-01.jpg",
-      photos: [
-        { src: "assets/img/photos/studio-01.jpg", caption: "Запись «Камня», зима 2024" },
-        { src: "assets/img/photos/studio-02.jpg", caption: "Запись «Камня», зима 2024" }
-      ]
-    },
-    {
-      id: "backstage-2025",
-      title: "Закулисье · 2025",
-      cover: "assets/img/photos/backstage-01.jpg",
-      photos: [
-        { src: "assets/img/photos/backstage-01.jpg", caption: "Перед выходом на сцену" },
-        { src: "assets/img/photos/backstage-02.jpg", caption: "После концерта" }
-      ]
-    },
-    {
-      id: "tour-2024-2025",
-      title: "Тур · 2024—2025",
-      cover: "assets/img/photos/tour-01.jpg",
-      photos: [
-        { src: "assets/img/photos/tour-01.jpg", caption: "В дороге" },
-        { src: "assets/img/photos/tour-02.jpg", caption: "Саундчек" }
-      ]
+      id: "fragmenty",
+      title: "Фрагменты",
+      en: { title: "Fragments" },
+      folder: "assets/img/photos/fragmenty",
+      count: 9
     }
   ],
 
